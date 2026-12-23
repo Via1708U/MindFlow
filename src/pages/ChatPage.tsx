@@ -102,12 +102,19 @@ export default function ChatPage() {
   /** 开始收音：本地离线识别，持续听；停顿不会结束，只有用户点「说完了」才停 */
   const startVoice = useCallback(async () => {
     if (listeningRef.current || loadingRef.current) return;
+    // 浏览器只在安全上下文（HTTPS 或 localhost）允许使用麦克风；局域网 http 地址会被禁用
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setNotice('语音输入需要 HTTPS 或 localhost 访问；当前地址下浏览器禁用了麦克风，可以先用文字输入');
+      return;
+    }
     loadingRef.current = true;
     setVoiceLoading(true);
     setNotice('正在准备本地语音识别，首次加载需要几秒…');
+    let stage: 'model' | 'mic' = 'model';
     try {
       const model = await loadModel();
       if (!mountRef.current || !loadingRef.current) return;
+      stage = 'mic';
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
       });
@@ -153,12 +160,14 @@ export default function ChatPage() {
       listeningRef.current = false;
       setListening(false);
       const name = err instanceof Error ? err.name : '';
-      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      if (stage === 'model') {
+        setNotice('本地语音模型加载失败（首次需下载约 42MB），请检查网络后重试，或先用文字输入');
+      } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
         setNotice('没有拿到麦克风权限，请在浏览器地址栏允许后重试');
       } else if (name === 'NotFoundError') {
         setNotice('没有找到可用的麦克风，可以先用文字输入');
       } else {
-        setNotice('语音输入没能启动（可能是本地语音模型加载失败），可以再试一次或先用文字输入');
+        setNotice('语音输入没能启动，可以再试一次或先用文字输入');
       }
     } finally {
       loadingRef.current = false;
