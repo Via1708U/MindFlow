@@ -1,0 +1,412 @@
+/* 全局样式与单主题设计变量（对应 design §1：本期单主题，CSS Modules + 变量） */
+:root {
+  --color-bg: #fdfcf9;
+  --color-text: #2f2e2c;
+  --color-text-muted: #6f6b64;
+  --color-primary: #6a8f7b;
+  --color-primary-soft: #e7f0ea;
+  --color-surface: #ffffff;
+  --color-border: #e6e2da;
+  --color-error: #c05151;
+
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --font-base: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-base);
+  line-height: 1.6;
+}
+
+/* 心情打卡区（F2）——对齐设计参考截图②：5 档横排、选中浅绿底高亮 */
+.mood-checkin {
+  padding: var(--space-lg) var(--space-md);
+}
+
+.mood-checkin__title {
+  margin: 0 0 var(--space-md);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.mood-checkin__options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.mood-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mood-option:hover {
+  background: var(--color-primary-soft);
+}
+
+.mood-option--active {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.mood-option__icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.mood-option__label {
+  font-size: 13px;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mood-checkin__echo {
+  min-height: 1.6em;
+  margin: var(--space-sm) 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* 首页（F1/F3）——对齐截图①② */
+.home {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md);
+}
+
+.home__hero {
+  margin-bottom: var(--space-lg);
+}
+
+.home__greeting {
+  margin: 0 0 var(--space-md);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.home__hero-image {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-lg);
+}
+
+.home__hero-main {
+  margin: var(--space-md) 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.home__hero-sub {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.home__vent {
+  margin-top: var(--space-lg);
+}
+
+.home__vent-card {
+  padding: 20px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+  text-align: center;
+}
+
+.home__vent-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.home__vent-sub {
+  margin: 0 0 var(--space-md);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.home__vent-button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home__vent-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.home__footer {
+  margin: var(--space-md) 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 场景选择页（F4） */
+.scenario-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md);
+}
+
+.scenario-page__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.scenario-page__back {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.scenario-page__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.scenario-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenario-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: left;
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.scenario-card--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.scenario-card__icon {
+  font-size: 28px;
+}
+
+.scenario-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scenario-card__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.scenario-card__desc {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scenario-card__status {
+  color: var(--color-primary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.scenario-page__empty {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* 聊天页（F5/F6） */
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  height: 100vh;
+  margin: 0 auto;
+}
+
+.chat-page__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-page__back {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chat-page__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.chat-page__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  overflow-y: auto;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chat-bubble--ai {
+  align-self: flex-start;
+  background: var(--color-primary-soft);
+}
+
+.chat-bubble--user {
+  align-self: flex-end;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.chat-bubble--error {
+  background: transparent;
+  border: 1px solid var(--color-error);
+}
+
+.chat-bubble__err {
+  color: var(--color-error);
+  font-size: 14px;
+}
+
+.chat-bubble__retry {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--color-error);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-error);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chat-page__composer {
+  padding: var(--space-md);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.chat-page__notice {
+  margin: 0 0 6px;
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+.chat-page__input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font: inherit;
+  resize: none;
+}
+
+.chat-page__composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.chat-page__counter {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.chat-page__send {
+  padding: 8px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.chat-page__send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chat-page--fatal {
+  padding: var(--space-lg);
+  text-align: center;
+}

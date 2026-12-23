@@ -1,0 +1,10 @@
+{
+  "name": "mindflow-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "心语心流可传播版：单端口 HTTP 服务（静态产物 + SPA 回退 + doubao-seed-character-260628 真实 SSE 对话，密钥仅服务端 + IP 限流；无配置时降级 mock）",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

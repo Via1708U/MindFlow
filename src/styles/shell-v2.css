@@ -1,0 +1,973 @@
+/* =========================================================================
+   心语心流 · UI 壳子 v2（去 AI 味 + 多端适配）
+   用法：在 src/main.tsx 里紧跟在 global.css 之后导入，靠顺序覆盖。
+   零 JSX 改动；不引入字体与图片；不新增 DOM。
+   ========================================================================= */
+
+/* ---------- 1. 用新色板接管原有变量 ---------- */
+:root {
+  --color-bg: #f6f5f1;
+  --color-text: #1a1d1b;
+  --color-text-muted: rgba(26, 29, 27, 0.62);
+  --color-primary: #2b5a4b;
+  --color-primary-soft: #e3eae3;
+  --color-surface: #f6f5f1;
+  --color-border: rgba(26, 29, 27, 0.14);
+  --color-error: #8a4436;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --font-base: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Songti SC', 'Source Han Serif SC', 'Noto Serif SC', Georgia, 'Times New Roman', serif;
+  --ink-3: rgba(26, 29, 27, 0.42);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* =========================================================================
+   2. 首页
+   ========================================================================= */
+.home {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--space-md) 28px;
+}
+
+/* 现有 DOM 顺序是 标题→图→主句→副句，这里用 order 调成 标题→主句→副句→图
+   （不改 JSX 也能生效） */
+.home__hero {
+  display: flex;
+  flex-direction: column;
+  padding-top: 26px;
+  margin-bottom: 0;
+}
+.home__greeting { order: 1; }
+.home__hero-main { order: 2; }
+.home__hero-sub { order: 3; }
+.home__hero-image { order: 4; }
+
+.home__greeting {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: 29px;
+  line-height: 1.34;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.home__hero-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 20px;
+  max-height: 360px;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-primary-soft);
+}
+.home__hero-main {
+  margin: 0 0 9px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.66;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+.home__hero-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+/* =========================================================================
+   2b. 陪伴区：心情打卡 + 倾诉入口合成一张柔和的卡片
+   ========================================================================= */
+.companion {
+  position: relative;
+  margin-top: 26px;
+  padding: 22px 14px 18px;
+  border: 1px solid rgba(43, 90, 75, 0.14);
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(43, 90, 75, 0.06), transparent 62%),
+    linear-gradient(180deg, #f4f6f1 0%, #f8f5ee 100%);
+  box-shadow: 0 18px 40px -30px rgba(43, 90, 75, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+/* 背景里缓慢漂浮的色块，随心情换色 */
+.companion::before,
+.companion::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(30px);
+  opacity: 0.55;
+  z-index: -1;
+  pointer-events: none;
+  transition: background-color 0.6s ease;
+}
+.companion::before {
+  width: 170px;
+  height: 170px;
+  left: -56px;
+  top: -70px;
+  background: var(--ambient, #dfe9dd);
+  animation: companion-drift 14s ease-in-out infinite alternate;
+}
+.companion::after {
+  width: 210px;
+  height: 210px;
+  right: -80px;
+  bottom: -110px;
+  background: var(--ambient-2, #efe6d3);
+  animation: companion-drift 18s ease-in-out infinite alternate-reverse;
+}
+.companion[data-mood='great'] { --ambient: #f3e2b4; --ambient-2: #e2edd6; --orb-current: #d9a842; }
+.companion[data-mood='okay'] { --ambient: #d6e9d5; --ambient-2: #eff1dc; --orb-current: #6fa271; }
+.companion[data-mood='down'] { --ambient: #d3e0ec; --ambient-2: #e7e2ef; --orb-current: #7893af; }
+.companion[data-mood='unhappy'] { --ambient: #c7d8ea; --ambient-2: #e4dcea; --orb-current: #5b7896; }
+.companion[data-mood='upset'] { --ambient: #d9cfea; --ambient-2: #eadce5; --orb-current: #8a76ac; }
+
+/* 心情打卡区（F2）——柔和的圆形色球 + 文案 */
+.mood-checkin {
+  padding: 0;
+}
+.mood-checkin__title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.mood-checkin__options {
+  position: relative;
+  margin-top: 14px;
+  gap: 4px;
+  align-items: start;
+}
+.mood-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 2px 8px;
+  min-height: 76px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.25s ease;
+}
+/* 每个心情一颗色球（颜色按 data-mood 分别设定） */
+.mood-option::before {
+  content: '';
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, var(--orb-hi) 0%, var(--orb) 60%, var(--orb-dark) 100%);
+  box-shadow: 0 6px 14px -4px var(--orb-glow), inset 0 -3px 6px rgba(0, 0, 0, 0.06);
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, filter 0.3s ease;
+}
+.mood-option[data-mood='great'] { --orb: #f0c775; --orb-hi: #fff4d6; --orb-dark: #d9a842; --orb-glow: rgba(240, 199, 117, 0.55); }
+.mood-option[data-mood='okay'] { --orb: #9cc79b; --orb-hi: #eaf6e3; --orb-dark: #6fa271; --orb-glow: rgba(156, 199, 155, 0.55); }
+.mood-option[data-mood='down'] { --orb: #a6bcd4; --orb-hi: #eaf1f8; --orb-dark: #7893af; --orb-glow: rgba(166, 188, 212, 0.55); }
+.mood-option[data-mood='unhappy'] { --orb: #8aa7c5; --orb-hi: #e5eef8; --orb-dark: #5b7896; --orb-glow: rgba(127, 157, 191, 0.5); }
+.mood-option[data-mood='upset'] { --orb: #b3a3cf; --orb-hi: #f0e9fa; --orb-dark: #8a76ac; --orb-glow: rgba(179, 163, 207, 0.5); }
+/* 选中时从色球扩散出去的一圈涟漪 */
+.mood-option::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  border-radius: 50%;
+  border: 1.5px solid var(--orb);
+  opacity: 0;
+  pointer-events: none;
+}
+.mood-option__icon {
+  display: none;
+}
+.mood-option__label {
+  max-width: 100%;
+  overflow: visible;
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  text-overflow: clip;
+  transition: color 0.25s ease;
+}
+.mood-option:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+.mood-option:hover::before {
+  transform: translateY(-5px) scale(1.05);
+  filter: saturate(1.08);
+}
+.mood-option:active::before {
+  transform: translateY(-2px) scale(0.95);
+}
+.mood-option--active {
+  background: rgba(255, 255, 255, 0.62);
+}
+.mood-option--active::before {
+  transform: scale(1.12);
+  box-shadow: 0 10px 20px -4px var(--orb-glow), 0 0 0 3px var(--orb-glow), 0 0 0 5px rgba(255, 255, 255, 0.8),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.06);
+  animation: orb-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mood-option--active::after {
+  animation: orb-ripple 2.6s ease-out 0.15s infinite;
+}
+.mood-option--active .mood-option__label {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.mood-option:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.mood-checkin__echo {
+  margin: 10px 0 0;
+  min-height: 1.2em;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+/* 一句陪伴回应：选中后变色、轻微上浮 */
+.mood-checkin__voice {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin: 10px 0 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(43, 90, 75, 0.1);
+  border-radius: 16px 16px 16px 6px;
+  background: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+  line-height: 1.72;
+  color: var(--color-text-muted);
+  text-align: left;
+}
+.mood-checkin__voice-text {
+  flex: 1;
+  min-width: 0;
+}
+.mood-checkin__voice::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--orb-current, var(--color-primary));
+  opacity: 0.8;
+  animation: companion-breathe 2.8s ease-in-out infinite;
+}
+.mood-checkin__voice--active {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(43, 90, 75, 0.16);
+  animation: voice-in 0.45s ease both;
+}
+/* 选中后，其余档位轻轻退到后面 */
+.companion:not([data-mood='none']) .mood-option:not(.mood-option--active) {
+  opacity: 0.66;
+}
+.companion:not([data-mood='none']) .mood-option:not(.mood-option--active):hover {
+  opacity: 1;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* 倾诉入口：仍在同一张卡片里，接住上面选的心情 */
+.home__vent {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(43, 90, 75, 0.2);
+}
+.home__vent-card {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  text-align: center;
+}
+.home__vent-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font-serif);
+  color: var(--color-text);
+}
+.home__vent-sub {
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.home__vent-button {
+  position: relative;
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3a6b58 0%, #2b5a4b 100%);
+  color: #f6f5f1;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 10px 22px -10px rgba(43, 90, 75, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.36s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.45s ease, filter 0.35s ease;
+}
+/* 悬停柔光：从顶部慢慢渗下来，不再是一道扫过的白光 */
+.home__vent-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 150% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 62%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.home__vent-button:hover:not(:disabled)::before {
+  opacity: 1;
+}
+.home__vent-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: saturate(1.06) brightness(1.02);
+  box-shadow: 0 18px 34px -14px rgba(43, 90, 75, 0.72), 0 0 0 5px rgba(43, 90, 75, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+.home__vent-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  filter: saturate(1) brightness(0.98);
+}
+.home__vent-button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+}
+.home__vent-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+/* 低落 / 难过 / 烦乱时，按钮轻轻呼吸，像在说「我在」 */
+.companion[data-mood='down'] .home__vent-button,
+.companion[data-mood='unhappy'] .home__vent-button,
+.companion[data-mood='upset'] .home__vent-button {
+  animation: companion-invite 3.2s ease-in-out infinite;
+}
+.home__footer {
+  margin: 14px 0 0;
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* =========================================================================
+   3. 陪伴区动效
+   ========================================================================= */
+@keyframes companion-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(16px, -10px) scale(1.08);
+  }
+}
+@keyframes orb-pop {
+  0% {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+@keyframes orb-ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes companion-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(43, 90, 75, 0.28);
+    opacity: 0.85;
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(43, 90, 75, 0);
+    opacity: 0.5;
+  }
+}
+@keyframes companion-invite {
+  0%,
+  100% {
+    box-shadow: 0 10px 22px -10px rgba(43, 90, 75, 0.65), 0 0 0 0 rgba(43, 90, 75, 0.3);
+  }
+  50% {
+    box-shadow: 0 12px 24px -10px rgba(43, 90, 75, 0.7), 0 0 0 12px rgba(43, 90, 75, 0);
+  }
+}
+@keyframes voice-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================================
+   4. 场景页：4 张卡片 → 带细线的目录式列表
+   ========================================================================= */
+.scenario-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--space-md) 28px;
+}
+.scenario-page__header {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 0 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.scenario-page__back {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.scenario-page__back:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.scenario-page__title {
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 22px 0 14px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+}
+.scenario-page__list {
+  gap: 0;
+  margin-top: 20px;
+}
+.scenario-card {
+  gap: 0;
+  padding: 15px 2px;
+  min-height: 60px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+}
+.scenario-card__icon {
+  display: none;
+}
+.scenario-card__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.scenario-card__desc {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.scenario-card__status {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.scenario-card:hover .scenario-card__title {
+  color: var(--color-primary);
+}
+/* 灰显不再靠整体 opacity（会掉对比度），改成分色 */
+.scenario-card--disabled {
+  opacity: 1;
+}
+.scenario-card--disabled .scenario-card__title,
+.scenario-card--disabled .scenario-card__desc,
+.scenario-card--disabled .scenario-card__status {
+  color: var(--ink-3);
+}
+.scenario-card--disabled:hover .scenario-card__title {
+  color: var(--ink-3);
+}
+.scenario-page__empty {
+  font-size: 13px;
+}
+
+/* =========================================================================
+   5. 聊天页
+   ========================================================================= */
+.chat-page {
+  max-width: 480px;
+  margin: 0 auto;
+  height: 100dvh;
+}
+.chat-page__header {
+  flex: none;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+.chat-page__back {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.chat-page__title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+}
+.chat-page__list {
+  padding: 20px 16px 8px;
+  gap: 16px;
+}
+
+.chat-bubble {
+  max-width: 88%;
+  padding: 0;
+  border-radius: 0;
+  font-size: 13.5px;
+  line-height: 1.72;
+}
+.chat-bubble--ai {
+  align-self: flex-start;
+  background: transparent;
+  padding: 0;
+}
+.chat-bubble--user {
+  align-self: flex-end;
+  padding: 11px 14px;
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  border-left: 2px solid var(--color-primary);
+}
+.chat-bubble--error {
+  align-self: stretch;
+  max-width: 100%;
+  padding: 11px 14px;
+  border: 1px solid rgba(138, 68, 54, 0.35);
+  background: #fbf1ee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chat-bubble__err {
+  color: var(--color-error);
+  font-size: 12.5px;
+}
+/* 等待首个字时的「正在输入」三个小点 */
+.chat-bubble__typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+}
+.chat-bubble__typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  animation: chat-typing 1.15s ease-in-out infinite;
+}
+.chat-bubble__typing i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.chat-bubble__typing i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes chat-typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 0.9;
+  }
+}
+.chat-bubble__retry {
+  margin-left: 0;
+  padding: 7px 12px;
+  min-height: 34px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  font-size: 11.5px;
+}
+.chat-bubble__retry:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.chat-page__composer {
+  flex: none;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+.chat-page__notice {
+  margin: 0 0 7px;
+  font-size: 10.5px;
+  color: var(--color-error);
+}
+.chat-page__input {
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.55;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.chat-page__input::placeholder {
+  color: var(--ink-3);
+}
+.chat-page__input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.chat-page__composer-footer {
+  margin-top: 7px;
+}
+.chat-page__counter {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+/* 语音提示与语音按钮：允许停顿，用户自己点「说完了」 */
+.chat-page__voice-hint {
+  margin: 0 0 7px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--color-primary);
+}
+.chat-page__voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.chat-page__voice:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.chat-page__voice:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.chat-page__voice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.chat-page__voice-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.chat-page__voice--on {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-bg);
+}
+.chat-page__voice--on .chat-page__voice-dot {
+  background: currentColor;
+  animation: voice-pulse 1.5s ease-in-out infinite;
+}
+@keyframes voice-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(246, 245, 241, 0.55);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(246, 245, 241, 0);
+    opacity: 0.55;
+  }
+}
+.chat-page__send {
+  min-width: 64px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 0;
+  background: var(--color-primary);
+  color: var(--color-bg);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.chat-page__send:hover:not(:disabled) {
+  background: #234c3f;
+  border-color: #234c3f;
+}
+.chat-page__send:disabled {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--ink-3);
+  opacity: 1;
+}
+.chat-page__send:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* =========================================================================
+   6. 平板 600–899
+   ========================================================================= */
+@media (min-width: 600px) {
+  .home,
+  .scenario-page {
+    max-width: 600px;
+    padding: 0 32px 36px;
+  }
+  .home__hero {
+    padding-top: 32px;
+  }
+  .home__greeting {
+    font-size: 34px;
+  }
+  .home__hero-main {
+    font-size: 19px;
+  }
+  .home__hero-sub {
+    font-size: 13.5px;
+  }
+  .companion {
+    margin-top: 30px;
+    padding: 26px 24px 22px;
+    border-radius: 32px;
+  }
+  .mood-checkin__title {
+    font-size: 16px;
+  }
+  .mood-option__label {
+    font-size: 12.5px;
+  }
+  .mood-checkin__voice {
+    font-size: 13px;
+  }
+  .home__vent-title {
+    font-size: 16px;
+  }
+  .home__vent-sub {
+    font-size: 13px;
+  }
+  .home__vent-button {
+    font-size: 15px;
+  }
+  .scenario-page__title {
+    font-size: 27px;
+  }
+  .chat-page__header {
+    padding: 12px 24px;
+  }
+  .chat-page__list {
+    padding: 22px 24px 8px;
+  }
+  .chat-page__composer {
+    padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .chat-bubble {
+    max-width: 82%;
+  }
+}
+
+/* =========================================================================
+   7. 笔记本 ≥900：首页转两栏（左栏任务流 / 右栏插画）
+   实现方式：.home 用 grid，.home__hero 设 display:contents，
+   让它内部的标题/主句/副句/图直接成为网格项 —— 不需要改 JSX
+   ========================================================================= */
+@media (min-width: 900px) {
+  .home {
+    max-width: 960px;
+    padding: 0 40px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    column-gap: 44px;
+    align-items: start;
+  }
+  .home__hero {
+    display: contents;
+  }
+  .home__greeting {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 34px;
+    font-size: 34px;
+    line-height: 1.3;
+  }
+  .home__hero-main {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 20px;
+    max-width: 24em;
+  }
+  .home__hero-sub {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .home__hero-image {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin: 34px -40px 0 24px;
+    max-height: 520px;
+  }
+  .companion {
+    grid-column: 1;
+    grid-row: 4 / span 2;
+    margin-top: 28px;
+    padding: 24px 20px 20px;
+  }
+
+  .scenario-page {
+    max-width: 760px;
+    padding: 0 40px 40px;
+  }
+  .scenario-page__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+  .chat-page {
+    max-width: 760px;
+  }
+  .chat-bubble {
+    max-width: 64%;
+  }
+}
+
+/* =========================================================================
+   8. 宽屏 ≥1180
+   ========================================================================= */
+@media (min-width: 1180px) {
+  .home {
+    max-width: 1080px;
+    padding: 0 64px 48px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: 56px;
+  }
+  .home__greeting {
+    padding-top: 42px;
+    font-size: 38px;
+  }
+  .home__hero-main {
+    font-size: 21px;
+    max-width: 26em;
+  }
+  .home__hero-sub {
+    font-size: 14px;
+  }
+  .home__hero-image {
+    margin: 42px -64px 0 32px;
+    max-height: 560px;
+  }
+  .companion {
+    margin-top: 30px;
+    padding: 26px 24px 22px;
+  }
+  .home__vent-title {
+    font-size: 16px;
+  }
+  .home__vent-button {
+    font-size: 15px;
+  }
+
+  .scenario-page {
+    max-width: 860px;
+    padding: 0 64px 48px;
+  }
+  .scenario-page__list {
+    column-gap: 40px;
+  }
+  .chat-page {
+    max-width: 820px;
+  }
+  .chat-bubble {
+    max-width: 60%;
+  }
+}
+
+/* =========================================================================
+   9. 无障碍与动效兜底
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (hover: none) {
+  .mood-option:hover::before {
+    border-color: var(--ink-3);
+  }
+  .scenario-card:hover .scenario-card__title {
+    color: inherit;
+  }
+}

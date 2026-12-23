@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+.workbuddy/
+*.zip
+
+# 发布版服务端密钥配置：仅随发布目录上传云端沙箱，绝不入库
+publish/ai-config.json
