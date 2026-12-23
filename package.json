@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "build:pages": "tsc --noEmit -p tsconfig.json && vite build --mode github",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "relay": "node server/relay/index.mjs",

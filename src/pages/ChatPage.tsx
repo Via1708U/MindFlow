@@ -20,7 +20,7 @@ const OPENING =
   '不用担心表达得不够清楚，我们可以从你最想说的地方开始。';
 
 /** 本地离线中文语音模型（public/models 下，首次使用时加载） */
-const MODEL_URL = '/models/vosk-model-small-cn-0.22.tar.gz';
+const MODEL_URL = `${import.meta.env.BASE_URL}models/vosk-model-small-cn-0.22.tar.gz`;
 
 /** 中文识别结果去空白（模型按词输出空格，中文直接拼接） */
 function cleanAsr(text: string): string {

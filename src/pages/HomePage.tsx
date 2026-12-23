@@ -31,7 +31,7 @@ export default function HomePage() {
         <h1 className="home__greeting">Hi，今天也要好好生活。</h1>
         <img
           className="home__hero-image"
-          src="/assets/home-hero.jpg"
+          src={`${import.meta.env.BASE_URL}assets/home-hero.jpg`}
           alt="阳光下的草地与花朵"
         />
         <p className="home__hero-main">不必事事完美，也别忘了照顾自己的感受。</p>
